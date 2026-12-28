@@ -71,13 +71,13 @@ Local da base:
 | 2. Proteções do macOS | SIP, volume selado, Gatekeeper, FileVault, firewall, XProtect, atualizações automáticas |
 | 3. Usuários e privilégios | Contas com UID 0, ocultas ou em faixa reservada, administradores, root, login automático, convidado, sudoers |
 | 4. Crontab e tarefas agendadas | Crontabs dos usuários, `/etc/crontab`, `at`, rotinas periódicas |
-| 5. Arquivos do shell | `/etc/profile`, `/etc/zshrc` e outros, comparados com o original do macOS quando há cópia dele no sistema, e os arquivos de cada usuário |
+| 5. Arquivos do shell | `/etc/profile`, `/etc/zshrc` e outros, comparados com o original do macOS quando há cópia dele no sistema, e os de cada usuário (`~/.profile`, `~/.zsh*`, `~/.bash*` e outros) |
 | 6. Itens de inicialização | LaunchAgents, LaunchDaemons e itens em segundo plano |
 | 7. Outros mecanismos de persistência | Hooks de login, plug-ins do sistema, PAM, mecanismos antigos |
 | 8. Extensões e perfis | Extensões de kernel e de sistema, perfis de configuração, MDM |
 | 9. Processos | Assinatura, local de execução e linha de comando |
 | 10. Rede | Portas abertas, conexões, compartilhamentos, `/etc/hosts`, DNS, proxy, certificados raiz |
-| 11. SSH | Configuração, chaves autorizadas, opções de risco |
+| 11. SSH | Configuração, chaves autorizadas, opções de risco, scripts de login (`~/.ssh/rc` e `/etc/ssh/sshrc`) |
 | 12. Arquivos suspeitos | Executáveis em pastas temporárias, SUID/SGID, vestígios de malwares conhecidos, histórico do Terminal |
 | 13. Privacidade (TCC) | Quem tem acesso a tela, teclado, câmera, microfone e disco |
 | 14. Navegadores | Extensões do Chrome, Edge, Brave, Chromium e Vivaldi, e políticas impostas |
