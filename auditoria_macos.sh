@@ -551,6 +551,9 @@ for f in profile bashrc zshrc zprofile zshenv zlogin zlogout bashrc_Apple_Termin
          zshrc_Apple_Terminal csh.cshrc csh.login csh.logout paths; do
   comparar_original "/etc/$f"
 done
+for f in /etc/zshenv /etc/zlogin /etc/zlogout; do
+  [ -f "$f" ] && reg ATENCAO "$f existe, mas não vem no macOS ($(info_arq "$f"))"
+done
 for f in /etc/paths.d/*; do
   [ -f "$f" ] || continue
   reg INFO "Caminho extra no PATH, de $f: $(tr '\n' ' ' < "$f")"
@@ -559,10 +562,11 @@ done
 
 while IFS= read -r h; do
   [ -n "$h" ] || continue
-  for n in .profile .bash_profile .bash_login .bash_logout .bashrc .zshenv .zprofile .zshrc \
-           .zlogin .zlogout .cshrc .tcshrc .config/fish/config.fish; do
-    f="$h/$n"
+  for f in "$h/.profile" "$h"/.bash* "$h"/.zsh* "$h/.zprofile" "$h/.zlogin" "$h/.zlogout" \
+           "$h/.cshrc" "$h/.tcshrc" "$h/.config/fish/config.fish"; do
     [ -f "$f" ] || continue
+    # Os históricos são examinados na seção 12.
+    case "$f" in */.bash_history*|*/.zsh_history*) continue ;; esac
     inv "shell|$f|$(hash_de "$f")"
     P="$(stat -f '%Lp' "$f" 2>/dev/null)"
     case "$P" in
@@ -908,8 +912,22 @@ comparar_original /etc/ssh/ssh_config
 for f in /etc/ssh/sshd_config.d/* /etc/ssh/ssh_config.d/*; do
   [ -f "$f" ] && comparar_original "$f"
 done
+# Scripts executados a cada login por SSH. O macOS não cria nenhum deles.
+checar_sshrc() {
+  local l
+  [ -f "$1" ] || return
+  inv "sshrc|$1|$(hash_de "$1")"
+  reg ATENCAO "Script executado a cada login por SSH, não vem no macOS: $1 ($(info_arq "$1"))"
+  if checar_texto "$1"; then :; else det "nenhum padrão suspeito no conteúdo"; fi
+  [ -r "$1" ] || return
+  while IFS= read -r l; do
+    [ -n "$l" ] && det "$l"
+  done <<< "$(grep -aEv '^[[:space:]]*(#|$)' "$1" | head -n 20)"
+}
+checar_sshrc /etc/ssh/sshrc
 while IFS= read -r h; do
   [ -n "$h" ] || continue
+  checar_sshrc "$h/.ssh/rc"
   for f in "$h/.ssh/authorized_keys" "$h/.ssh/authorized_keys2"; do
     [ -f "$f" ] || continue
     if [ ! -r "$f" ]; then reg PULADO "Sem permissão para ler $f"; continue; fi
